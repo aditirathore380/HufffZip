@@ -1,0 +1,32 @@
+cmake_minimum_required(VERSION 3.15)
+project(HuffZip VERSION 1.0.0 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+  set(CMAKE_BUILD_TYPE Release)
+endif()
+
+add_library(huffzip_core STATIC
+  src/crc32.cpp src/huffman.cpp src/archive.cpp src/utils.cpp)
+target_include_directories(huffzip_core PUBLIC include)
+if(MSVC)
+  target_compile_options(huffzip_core PUBLIC /W4 /utf-8)
+else()
+  target_compile_options(huffzip_core PUBLIC -Wall -Wextra -Wpedantic)
+endif()
+
+add_executable(huffzip src/main.cpp)
+target_link_libraries(huffzip PRIVATE huffzip_core)
+if(MINGW)
+  target_link_options(huffzip PRIVATE -static)
+endif()
+
+enable_testing()
+add_executable(huffzip_tests tests/test_main.cpp)
+target_link_libraries(huffzip_tests PRIVATE huffzip_core)
+if(MINGW)
+  target_link_options(huffzip_tests PRIVATE -static)
+endif()
+add_test(NAME unit_tests COMMAND huffzip_tests)

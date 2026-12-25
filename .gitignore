@@ -1,0 +1,10 @@
+build/
+*.exe
+*.o
+*.obj
+*.hz
+*.tmp
+demo_out/
+huffzip
+huffzip_tests
+.vscode/
